@@ -24,3 +24,19 @@ You can track metrics about your application's use of TSQL in several ways. We w
 
 See https://support.microsoft.com/en-us/help/4045273/full-text-indexes-population-completes-slowly-in-sql-server 
 The queries that SMO uses to enumerate tables and indexes can be slowed down immensely by non-merged full text indexes. It's important to follow the guidance in that KB for structuring your full text indexes to avoid slowing down SMO (and by extension SMO-based apps like SSMS and Azure Data Studio). 
+
+## Changing SMO query isolation levels
+
+Query isolation level can be set on a per-application, per-user basis via a registry key.
+For example, to enable SMO queries in SSMS to use read uncommitted isolation, set the following registry value:
+
+```
+Windows Registry Editor Version 5.00
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Microsoft SQL Server\SMO\QueryIsolation\SSMS]
+"Prefix"="read uncommitted"
+"Postfix"="read committed"
+```
+
+Breaking this down a bit - the `SSMS` key name refers to the application name. If you have your own SMO-based application where you want the same benefit, replicate these values in a key named after your app. The `Prefix` value is the isolation level that will be used to make the query. The `Postfix` value is the isolation level to which the connection will be reset after running the query. If your server default is not `read committed` you'll probably want to change this to match your server.
+
+We've found that some operations like expanding Object Explorer nodes, Intellisense completions, and scripting objects will be more likely to complete in the presence of long running transactions when using read uncommitted isolation. I'd be interested in hearing from users who have tried this feature out to learn if it has enough benefit to warrant true productizing for mainstream usage.
