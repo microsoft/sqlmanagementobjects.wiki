@@ -18,6 +18,8 @@ Knowing in advance which properties of an object your code consumes enables you 
 
 You can track metrics about your application's use of TSQL in several ways. We wrote [a proxy](https://github.com/microsoft/sql-server-samples/blob/master/samples/features/sql-management-objects/src/GenericSqlProxy.cs) that lets our SMO test applications monitor the number of connections and the volume of data fetched from the server. It allows tests to inject artificial latency at the network level so any increase in the number of round trips due to a code change can be quickly identified. 
 
+You can also turn on `SqlClient` traces using `xperf` to see exactly what queries are running without needing any trace or xe session on the server. See https://learn.microsoft.com/sql/connect/ado-net/enable-eventsource-tracing?view=sql-server-ver16#use-xperf-to-collect-trace-log
+
 ## Sql Server conditions that affect SMO scripting performance
 
 ### Full text index fragmentation
